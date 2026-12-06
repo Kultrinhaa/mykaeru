@@ -13,5 +13,7 @@ void board_early_init(void) {
 
 void board_late_init(void) {
     printf("Entering late init for Lenovo Tab M10 FHD Plus (2nd Gen)\n");
+#ifdef CONFIG_BADAPPLE
     play_badapple();
+#endif
 }

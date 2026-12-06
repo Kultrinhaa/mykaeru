@@ -57,7 +57,9 @@ These are not implemented yet, just things the lab is meant to grow into:
    ```
 
    To make it conditional on a Kconfig symbol, use
-   `lib-$(CONFIG_<SYMBOL>) += ...`.
+   `lib-$(CONFIG_<SYMBOL>) += ...`. `labs/stub.c` is always listed so that
+   `labs/lib.a` still exists (and the linker's fixed archive list resolves)
+   when every lab is disabled.
 3. If boards should be able to `#include "<name>.h"`, add the lab directory to
    the include path in the top-level `Makefile`:
 
@@ -78,12 +80,16 @@ These are not implemented yet, just things the lab is meant to grow into:
 
    void board_late_init(void) {
        ...
+   #ifdef CONFIG_<SYMBOL>
        <name>_run();
+   #endif
    }
    ```
 
    `board_late_init()` is the usual place. Use `board_early_init()` only if the
-   hardware the lab needs is already available that early.
+   hardware the lab needs is already available that early. Guard the call with
+   the same Kconfig symbol that enables the lab, otherwise a disabled build
+   fails to link.
 
 ## Building and trying a lab
 

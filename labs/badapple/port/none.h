@@ -10,15 +10,6 @@
 
 #pragma once
 
-// A port that still has a 0x0 placeholder is treated as not filled in.
-#if (LK_FB_VA_ADDR == 0) || (LK_FB_PA_ADDR == 0) || \
-    (LK_GET_WIDTH == 0) || (LK_GET_HEIGHT == 0) || \
-    (LK_DISP_UPDATE == 0) || (LK_MDELAY == 0) || \
-    (LK_DETECT_KEY == 0) || (LK_WDT_RESTART == 0) || \
-    (LK_WDT_RESTART_KEY == 0)
-#define BADAPPLE_NO_PORT
-#endif
-
 #ifndef LK_FB_VA_ADDR
 #define LK_FB_VA_ADDR 0u
 #endif
@@ -48,4 +39,14 @@
 #endif
 #ifndef LK_TIMER_NOW
 #define LK_TIMER_NOW 0u
+#endif
+
+// Now that every value is defined, a port that still has a 0x0 placeholder is
+// treated as not filled in.
+#if (LK_FB_VA_ADDR == 0) || (LK_FB_PA_ADDR == 0) || \
+    (LK_GET_WIDTH == 0) || (LK_GET_HEIGHT == 0) || \
+    (LK_DISP_UPDATE == 0) || (LK_MDELAY == 0) || \
+    (LK_DETECT_KEY == 0) || (LK_WDT_RESTART == 0) || \
+    (LK_WDT_RESTART_KEY == 0)
+#define BADAPPLE_NO_PORT
 #endif

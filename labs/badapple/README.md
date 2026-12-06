@@ -29,6 +29,7 @@ framebuffer, scaled and rotated to the panel, in a loop.
 | `badderapple/bacommon.h` | Common decoder definitions and a reference blend helper. |
 | `badderapple/badapple_data.h` | Compressed video payload and probability tables. |
 | `port/<device>.h` | Device-specific LK addresses and panel rotation. |
+| `PORTING.md` | Hands-on walkthrough for locating the LK addresses and filling in a port header. |
 
 The four `badderapple/` files are vendored from cnlohr's badderapple with
 minimal LK changes; see that directory's README for per-file provenance and the
@@ -53,6 +54,15 @@ MIT/BSD licenses.
    ends playback and returns to the normal boot flow.
 
 ## Configuration
+
+### Enabling the lab
+
+`CONFIG_BADAPPLE` controls whether the player is compiled. It defaults to `y`
+for `achilles6_row_wifi`; for any other board add `CONFIG_BADAPPLE=y` to its
+defconfig (or enable it in `menuconfig`) and guard the board hook with
+`#ifdef CONFIG_BADAPPLE` (see [step 5](#5-hook-the-board)).
+
+### Compile-time options
 
 Everything below is compile-time and can be overridden by a port header (ports
 are included before the defaults) or with `-D`:
@@ -127,6 +137,10 @@ no port (or an unfinished one) is selected.
 > the stock `lk`, keep a copy somewhere safe, and make sure BROM/`mtkclient`
 > (or SP Flash Tool) recovery works **before** you flash anything.
 
+> [!TIP]
+> [PORTING.md](./PORTING.md) walks through the reverse engineering step by step,
+> with the disassembly commands and the tricks for locating each address.
+
 ### 1. Get the stock LK
 
 Dump the `lk` partition with your usual method or extract it from the firmware,
@@ -175,7 +189,9 @@ ccflags-$(CONFIG_<BOARD>) += -include $(srctree)/labs/badapple/port/<device>.h
 `-include` is processed before `badapple.c`, so the selected port is defined
 first. The existing `achilles6_row_wifi` line only applies when its own config is set;
 every other board falls back to `port/none.h`, which marks the build as
-port-less and makes `play_badapple()` return safely.
+port-less and makes `play_badapple()` return safely. Also make sure
+`CONFIG_BADAPPLE=y` for the board — it is only the default for
+`achilles6_row_wifi`.
 
 ### 5. Hook the board
 
@@ -186,12 +202,16 @@ In `board/<vendor>/board-<device>.c`:
 
 void board_late_init(void) {
     ...
+#ifdef CONFIG_BADAPPLE
     play_badapple();
+#endif
 }
 ```
 
 `board_late_init()` is the usual spot. Use `board_early_init()` only if the
-framebuffer and display are already up that early.
+framebuffer and display are already up that early. Keep the `#ifdef`: when the
+lab is disabled the player is not compiled, so an unguarded call would fail to
+link.
 
 ### 6. Build and patch
 

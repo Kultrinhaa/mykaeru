@@ -1,0 +1,16 @@
+menu "Lab Options"
+
+config BADAPPLE
+	bool "Bad Apple player (badderapple port)"
+	default y if LENOVO_ACHILLES6_ROW_WIFI
+	help
+	  Build the Bad Apple lab: a small VP8 player that runs inside LK and
+	  paints the Bad Apple!! video on the framebuffer during boot.
+
+	  The lab still needs a per-device port in labs/badapple/port/ and a
+	  play_badapple() call from the board's late init. Without a port the
+	  player prints a message and returns instead of touching hardware.
+
+	  Say Y only for boards that actually call play_badapple().
+
+endmenu
