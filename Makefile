@@ -198,6 +198,7 @@ AFLAGS_KERNEL	=
 LINUXINCLUDE    := -Iinclude \
                    $(if $(KBUILD_SRC), -I$(srctree)/include) \
                    -I$(srctree)/drivers \
+                   -I$(srctree)/labs/badapple \
                    -include include/generated/autoconf.h
 
 KBUILD_CPPFLAGS := -D__KERNEL__
@@ -345,7 +346,7 @@ endif # $(dot-config)
 objs-y      := arch main drivers lib/fastboot
 
 # Libraries
-libs-y      := arch board lib
+libs-y      := arch board lib labs
 
 kaeru-dirs  := $(sort $(objs-y) $(libs-y))
 kaeru-objs  := $(patsubst %,%/built-in.o, $(objs-y))
